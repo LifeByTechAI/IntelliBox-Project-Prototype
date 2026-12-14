@@ -1,6 +1,8 @@
 'use strict';
 (() => {
   const paths = {
+    graph:'M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3V6h3m-3 6v6h3',
+    download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     inbox:'M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 13h5l2 3h4l2-3h5',
     pencil:'M14 5l5 5M5 14l12-12 5 5-12 12-7 2Z',
     follow:'M5 21V4c6-5 9 4 15-1v11c-6 5-9-4-15 1',

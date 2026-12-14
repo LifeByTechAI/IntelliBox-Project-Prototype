@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "node node_modules/typescript/bin/tsc --allowJs --checkJs --noEmit --strict --target es2022 --module commonjs reconstruction.js",
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/browser.cjs",
+    "test:browser": "node tests/browser.cjs && node tests/graph-browser.cjs",
     "benchmark": "node bench/run.js",
     "store": "node storage/cli.js"
   },

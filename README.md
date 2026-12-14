@@ -10,6 +10,17 @@ Open [index.html](index.html) in Chrome and select **Thread lab**. Change the bu
 
 ![The Thread lab compares two matching offers and explains the winning quote ID](docs/thread-lab.png)
 
+## Explore the conversation graph
+
+Open **Workspace → Conversation graph** or choose **More options → View contact in graph** from an eligible conversation. Start with a topic to see the people discussing it. Select a branch to inspect its matching terms, scores and sources. Focus on that person to turn the tree around. Each branch previews its two newest conversations. The detail panel lists all sources.
+
+![A topic branches into people and the original conversations](docs/conversation-graph.png)
+
+- **Minimum mentions** filters topics by distinct messages across the mailbox. The default is two. The [graph builder](graph.js) recognizes explicit business IDs, groups related terms with a small vocabulary, and discovers recurring words and phrases. It skips filtered mail and ignores recognizable quoted history and signatures.
+- **Relevance and link strength** use 2 points per message, 3 per distinct conversation and 1 per matching subject. Each field counts at most once per message per topic. A person's own total has no subject bonus. The displayed score is the nearest integer to `100 × points / (points + 18)`. It measures recurrence and breadth. It does not predict a reply.
+- **Topic overlap** compares sets of messages. Two topics need at least two shared messages. The percentage is their intersection divided by their union. Select any of the three strongest overlaps to explore it.
+- **Export JSON** downloads the filtered graph locally, including contact addresses, terms, source IDs and scores. The view runs on the current browser mailbox only. It leaves threads unchanged and rebuilds when reopened.
+
 ## Run the engine without a browser
 
 Use Node.js 22.13 or later. No package installation is needed for the engine, SQLite tools, benchmarks or Node tests. Node may print an experimental warning for its built-in SQLite module.
@@ -64,4 +75,4 @@ npm run typecheck
 npm run test:browser
 ```
 
-The browser test checks the inbox, explanation dialog, lab controls and narrow-screen layout. The Node tests also cover deterministic replay, malformed cycles, a 10,000-message chain, rollback and consistency after reopening a database.
+The browser tests check the inbox, explanation dialog, lab controls, graph navigation, JSON export and narrow-screen layout. The Node tests also cover deterministic replay, graph scoring, malformed cycles, a 10,000-message chain, rollback and consistency after reopening a database.

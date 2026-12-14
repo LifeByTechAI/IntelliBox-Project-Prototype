@@ -21,7 +21,7 @@
   const qty=(n,s)=>n+' '+s+(n===1?'':'s');
   const dayWindow=()=>qty(db.settings.waitDays,'day');
   const folders={inbox:'Inbox',follow:'Follow-ups',starred:'Starred',snoozed:'Snoozed',archive:'Archive',
-    promotions:'Promotions',spam:'Spam',insight:'Insights',lab:'Thread lab',settings:'Rules',all:'Search results'};
+    promotions:'Promotions',spam:'Spam',insight:'Insights',lab:'Thread lab',graph:'Conversation graph',settings:'Rules',all:'Search results'};
   const chips={reply:'Your turn',waiting:'Waiting',clear:'No action',due:'Due now'};
   function button(act,label,ico='',cl='',attrs=''){
     return `<button type="button" class="${cl}" data-act="${act}" ${attrs}>${ico?icon(ico):''}${label}</button>`;
@@ -34,6 +34,7 @@
     const hue = name==='You'?'me':name==='Maya Chen'?1:[...name].reduce((n,s)=>n+s.charCodeAt(0),0)%7;
     return `<span aria-hidden="true" class="avatar hue${hue}">${html(initials)}</span>`;
   };
+  const graph=createGraphView({html,qty,avatar});
   function notice(text) {
     clearTimeout(toastTimer);
     $('#toast').textContent=text;
@@ -69,7 +70,7 @@
         <h2>Filtered</h2>
         ${nav('promotions','tag')}${nav('spam')}
         <h2>Workspace</h2>
-        ${nav('lab')}${nav('insight')}${nav('settings')}
+        ${nav('graph')}${nav('lab')}${nav('insight')}${nav('settings')}
       </nav>
       <div class="self">${avatar('You')}<div><strong>My mailbox</strong><small>${ME}</small></div></div>`;
     $('#timer').innerHTML=icon('forward',16)+(db.offset?'+ '+qty(db.offset/DAY,'day'):'Advance day');
@@ -175,9 +176,10 @@
   }
   function mainView(keepPosition=true){
     const oldScroll=(keepPosition&&$('.items')?.scrollTop)||0;
-    if(page==='lab'||page==='insight'||page==='settings'){
+    if(page==='graph'||page==='lab'||page==='insight'||page==='settings'){
       $('#main').className='single';
-      if(page==='lab')lab.mount($('#main'));
+      if(page==='graph')graph.mount($('#main'),groups.all);
+      else if(page==='lab')lab.mount($('#main'));
       else $('#main').innerHTML=page==='insight'?dashboard():settings();
       if(!keepPosition)$('#main').scrollTop=0;
       return;
@@ -361,6 +363,7 @@
       case 'folder':
         go(b.dataset.page);
         if(page==='lab')$('#lab-title').focus();
+        if(page==='graph')$('#graph-title').focus();
         return;
       case 'metric':
         if(['waiting','reply'].includes(id)){go('inbox');filter=id;render(false);}
@@ -394,6 +397,9 @@
       }
       case 'history':return history(t);
       case 'why':return show('Why grouped',lab.inspect(t,groups.all));
+      case 'contact-graph':
+        dialog.close();graph.focusPerson(t.email);go('graph');
+        $('#graph-title').focus();return;
       case 'sort':
         return show('Sort conversations',[['default','Folder default'],['recent','Newest first'],['oldest','Oldest first'],['rate','Highest reply rate']].map(([k,v])=>option('order',v,sort===k?'check':'sort',k)).join(''));
       case 'order':sort=id;dialog.close();return render(false);
@@ -401,6 +407,7 @@
         return show('Conversation options',
           option('response','Simulate a reply from '+t.name,'arrive')+
           option('history','View contact history','history')+
+          (MailGraph.eligibleThread(t)?option('contact-graph','View contact in graph','graph'):'')+
           (db.restored.includes(t.id)?option('refilter','Use automatic sorting','reset'):'')+
           (db.settings.blocked.includes(t.email)?option('unblock','Unblock sender','mail'):option('block','Block sender','spam','',t.email))+
           `<p>${html(t.reason)}</p>`);
