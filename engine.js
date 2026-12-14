@@ -6,60 +6,35 @@
   const ME = 'me@example.test';
   const DAY = 86400000;
   const address = value => String(value || '').trim().toLowerCase();
-  const cleanSubject = value => String(value || '')
-    .replace(/^(?:\s*(?:re|fw|fwd)(?:\[\d+\])?\s*:\s*)+/i, '')
-    .trim().replace(/\s+/g, ' ');
+  const reconstruction = typeof module !== 'undefined' && module.exports
+    ? require('./reconstruction.js') : globalThis.IntelliReconstruction;
 
-  function prepare(messages, now) {
-    const byId = new Map();
-    for (const message of messages) {
-      const at = Date.parse(message?.at);
-      if (!message?.id || byId.has(message.id) || !Number.isFinite(at) || at > now) continue;
-      const from = address(message.from);
-      const to = address(message.to);
-      if (!from || !to || (from === ME) === (to === ME)) continue;
-      const outgoing = from === ME;
-      const email = outgoing ? to : from;
-      const subject = cleanSubject(message.subject);
-      const row = { message, at, outgoing, email, subject };
-      row.root = row;
-      byId.set(message.id, row);
-    }
-    return byId;
-  }
-
-  // Path compression keeps long reply chains iterative, even for cyclic links.
-  function rootOf(row) {
-    while (row.root !== row) {
-      row.root = row.root.root;
-      row = row.root;
-    }
-    return row;
-  }
-
-  function conversations(byId) {
-    const rows = [...byId.values()].sort((a, b) => a.at - b.at);
-    const bySubject = new Map();
-    const names = new Map();
-    for (const row of rows) {
-      const { message, email, subject, outgoing } = row;
-      if (!outgoing && message.name?.trim()) names.set(email, message.name.trim());
-      const key = email + '\n' + subject.toLowerCase();
-      // null is an explicit new thread. Missing/dangling parents can fall back
-      // to the last matching subject. Never link across correspondents.
-      if (message.replyTo !== null) {
-        const parent = byId.get(message.replyTo) || (subject && bySubject.get(key));
-        if (parent && parent.email === email) row.root = rootOf(parent);
-      }
-      if (subject) bySubject.set(key, row);
-    }
+  function conversations(messages, now) {
+    const {accepted, assignments, decisions} = reconstruction.reconstruct(messages, {now});
     const groups = new Map();
-    for (const row of rows) {
-      const root = rootOf(row);
-      if (!groups.has(root)) groups.set(root, { root, rows: [], name: names.get(root.email) });
-      groups.get(root).rows.push(row);
+    const names = new Map();
+    const rows = new Map();
+    for (const [id, message] of accepted) {
+      const email = reconstruction.correspondent(message);
+      const row = {message, at:Date.parse(message.at), outgoing:address(message.from) === ME,
+        email, subject:reconstruction.cleanSubject(message.subject), decision:decisions.get(id)};
+      const root = assignments.get(id);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(row);
+      rows.set(id,row);
+      if (!row.outgoing && message.name?.trim()) {
+        const prev = names.get(email);
+        if (!prev || compare(prev,row) < 0) names.set(email,row);
+      }
     }
-    return [...groups.values()].sort((a, b) => a.rows.at(-1).at - b.rows.at(-1).at);
+    return [...groups].map(([id, members]) => {
+      const root = rows.get(id);
+      return {root, rows:members.sort(compare), name:names.get(root.email)?.message.name.trim()};
+    }).sort((a,b) => compare(a.rows.at(-1),b.rows.at(-1)));
+  }
+
+  function compare(a,b) {
+    return a.at-b.at || (a.message.id < b.message.id ? -1 : a.message.id > b.message.id ? 1 : 0);
   }
 
   // Ignore quoted messages, common forward markers and standard signatures.
@@ -130,7 +105,7 @@
     const blocked = new Set((settings.blocked || []).map(address));
     const histories = new Map();
     const threads = [];
-    const groups = conversations(prepare(messages, clock));
+    const groups = conversations(messages, clock);
     for (const group of groups) {
       const { root, rows } = group;
       const { email } = root;
@@ -146,6 +121,7 @@
         subject: root.subject || '(No subject)',
         email, name: group.name || email.split('@')[0],
         messages: rows.map(row => row.message),
+        decisions: rows.map(row => row.decision),
         lastAt: last.message.at, folder, reason, state,
         days: Math.floor(age / DAY),
         due: state !== 'clear' && age >= windowMs,

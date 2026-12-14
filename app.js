@@ -21,12 +21,13 @@
   const qty=(n,s)=>n+' '+s+(n===1?'':'s');
   const dayWindow=()=>qty(db.settings.waitDays,'day');
   const folders={inbox:'Inbox',follow:'Follow-ups',starred:'Starred',snoozed:'Snoozed',archive:'Archive',
-    promotions:'Promotions',spam:'Spam',insight:'Insights',settings:'Rules',all:'Search results'};
+    promotions:'Promotions',spam:'Spam',insight:'Insights',lab:'Thread lab',settings:'Rules',all:'Search results'};
   const chips={reply:'Your turn',waiting:'Waiting',clear:'No action',due:'Due now'};
   function button(act,label,ico='',cl='',attrs=''){
     return `<button type="button" class="${cl}" data-act="${act}" ${attrs}>${ico?icon(ico):''}${label}</button>`;
   }
   const tool=(act,label,ico,cl='',attrs='')=>button(act,'',ico,'square '+cl,`aria-label="${html(label)}" title="${html(label)}" ${attrs}`);
+  const lab=createThreadLab({html,qty,when,ME});
   const pill=(state,label)=>`<span class="pill ${state}">${label||chips[state]}</span>`;
   const avatar=name=>{
     const initials=name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -68,7 +69,7 @@
         <h2>Filtered</h2>
         ${nav('promotions','tag')}${nav('spam')}
         <h2>Workspace</h2>
-        ${nav('insight')}${nav('settings')}
+        ${nav('lab')}${nav('insight')}${nav('settings')}
       </nav>
       <div class="self">${avatar('You')}<div><strong>My mailbox</strong><small>${ME}</small></div></div>`;
     $('#timer').innerHTML=icon('forward',16)+(db.offset?'+ '+qty(db.offset/DAY,'day'):'Advance day');
@@ -160,7 +161,10 @@
       <div class="subject-line"><h2>${html(t.subject)}</h2>${status}</div>
       ${wake&&t.folder!=='archive'&&!filtered?`<button class="timing" data-act="snooze">${icon('clock',15)}${t.folder==='snoozed'?'Snoozed until':'Reminder'} ${when(wake)}</button>`:''}
       ${context(t)}
-      ${history.length?`<button class="toggle" data-act="expand" aria-expanded="${expanded}">${icon('history',15)} ${expanded?'Hide':'Show'} ${qty(history.length,'earlier message')}${icon('down',14)}</button>`:''}
+      <div class="thread-tools">
+        ${history.length?`<button class="toggle" data-act="expand" aria-expanded="${expanded}">${icon('history',15)} ${expanded?'Hide':'Show'} ${qty(history.length,'earlier message')}${icon('down',14)}</button>`:''}
+        ${button('why','Why grouped','lab','text','aria-haspopup="dialog"')}
+      </div>
       ${expanded?history.map(message).join(''):''}
       ${message(latest(t))}
       ${filtered?'':`<form id="reply">
@@ -171,8 +175,11 @@
   }
   function mainView(keepPosition=true){
     const oldScroll=(keepPosition&&$('.items')?.scrollTop)||0;
-    if(page==='insight'||page==='settings'){
-      $('#main').className='single';$('#main').innerHTML=page==='insight'?dashboard():settings();
+    if(page==='lab'||page==='insight'||page==='settings'){
+      $('#main').className='single';
+      if(page==='lab')lab.mount($('#main'));
+      else $('#main').innerHTML=page==='insight'?dashboard():settings();
+      if(!keepPosition)$('#main').scrollTop=0;
       return;
     }
     $('#main').className=reading?'reading':'';
@@ -351,7 +358,10 @@
       case 'nav': $('#shell').classList.add('menu-open');$('#curtain').hidden=false;return;
       case 'close-nav':closeMenu();return;
       case 'home':return go('inbox');
-      case 'folder':return go(b.dataset.page);
+      case 'folder':
+        go(b.dataset.page);
+        if(page==='lab')$('#lab-title').focus();
+        return;
       case 'metric':
         if(['waiting','reply'].includes(id)){go('inbox');filter=id;render(false);}
         else go(id);
@@ -383,6 +393,7 @@
         $('.reader').innerHTML=reader(t);$('.toggle')?.focus({preventScroll:true});return;
       }
       case 'history':return history(t);
+      case 'why':return show('Why grouped',lab.inspect(t,groups.all));
       case 'sort':
         return show('Sort conversations',[['default','Folder default'],['recent','Newest first'],['oldest','Oldest first'],['rate','Highest reply rate']].map(([k,v])=>option('order',v,sort===k?'check':'sort',k)).join(''));
       case 'order':sort=id;dialog.close();return render(false);
