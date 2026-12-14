@@ -1,0 +1,21 @@
+{
+  "name": "intellibox",
+  "version": "0.2.0",
+  "description": "Offline, deterministic conversation reconstruction for a synthetic mailbox",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "typecheck": "node node_modules/typescript/bin/tsc --allowJs --checkJs --noEmit --strict --target es2022 --module commonjs reconstruction.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.cjs",
+    "benchmark": "node bench/run.js",
+    "store": "node storage/cli.js"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "typescript": "5.9.3"
+  }
+}
