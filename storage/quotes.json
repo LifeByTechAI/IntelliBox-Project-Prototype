@@ -1,0 +1,28 @@
+[
+  {
+    "id": "approval",
+    "at": "2026-03-03T14:00:00Z",
+    "from": "alex@example.test",
+    "to": "me@example.test",
+    "subject": "Re: Revised quote",
+    "body": "Approved. Please go ahead with Q-104."
+  },
+  {
+    "id": "offer-b",
+    "at": "2026-03-02T14:00:00Z",
+    "from": "me@example.test",
+    "to": "alex@example.test",
+    "subject": "Revised quote",
+    "body": "Can you approve quote Q-205?",
+    "replyTo": null
+  },
+  {
+    "id": "offer-a",
+    "at": "2026-03-01T14:00:00Z",
+    "from": "me@example.test",
+    "to": "alex@example.test",
+    "subject": "Revised quote",
+    "body": "Can you approve quote Q-104?",
+    "replyTo": null
+  }
+]
