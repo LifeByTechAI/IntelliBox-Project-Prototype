@@ -32,6 +32,14 @@ test('never guesses which concurrent negotiation a bare reply belongs to', () =>
   assert.equal(result.decisions.get('c').alternatives.length,2);
 });
 
+test('a brief acknowledgement cannot erase an earlier conflicting business ID', () => {
+  const thanks = {...reply,id:'thanks',replyTo:'a',body:'Thanks!'};
+  const unrelated = mail('z',4,'Can you approve Q-205?');
+  const {decisions} = reconstruct([first,thanks,unrelated]);
+  assert.equal(decisions.get('z').status,'unmatched');
+  assert.match(decisions.get('z').alternatives[0].reasons.join(' '),/conflict/i);
+});
+
 test('a direct parent wins over a conflicting identifier, with an explanation', () => {
   const result = reconstruct([first,second,{...reply,replyTo:'b'}]);
   assert.equal(result.assignments.get('c'),'b');

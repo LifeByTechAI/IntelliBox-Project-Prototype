@@ -13,7 +13,7 @@
    * @typedef {'root'|'unmatched'|'ambiguous'|'linked'} Status
    * @typedef {Candidate & {rootId:string, parentId:string|null, status:Status,
    *   alternatives:Candidate[], candidateCount:number}} Decision
-   * @typedef {{row:Row, header?:string, quote?:boolean, token?:string, shared?:boolean}} Evidence
+   * @typedef {{row:Row, header?:string, quote?:boolean, token?:string, shared?:boolean, conflict?:boolean}} Evidence
    */
   const ME = 'me@example.test';
   const DAY = 86400000;
@@ -163,11 +163,17 @@
 
     /** @param {Row} row */
     add(row) {
+      // Remember that a root has identifiers even when its most recent reply
+      // is just an acknowledgement. Matching tokens have their own postings.
+      if (row.ids.length) this.identified.add(row.root);
       if (row.subject) this.put('s:'+row.subject,row);
       for (const token of row.ids) this.put('i:'+token,row);
       for (const line of row.lines) this.put('q:'+line,row);
       if (row.msg.replyTo && !row.direct) this.put('p:'+row.msg.replyTo,row);
     }
+
+    /** @type {Set<string>} */
+    identified = new Set();
 
     /** @param {Row} row */
     lookup(row) {
@@ -192,6 +198,11 @@
       for (const line of row.quotes) collect('q:'+line,{quote:true});
       for (const token of row.ids) collect('i:'+token,{token});
       if (row.subject) collect('s:'+row.subject,{});
+      if (row.ids.length) {
+        for (const [root,evidence] of candidates) {
+          evidence.conflict = !evidence.token && this.identified.has(root);
+        }
+      }
       return [...candidates.values()];
     }
   }
@@ -211,7 +222,7 @@
     if (evidence.shared) add(75,'Same missing parent');
     if (evidence.quote) add(80,'Quoted line matches earlier text');
     if (evidence.token) add(72,(row.inherited ? 'Identifier from reply chain ' : 'Shared identifier ')+evidence.token);
-    else if (row.ids.length && other.ids.length) add(-60,'Conflicting identifiers');
+    else if (evidence.conflict) add(-60,'Conflicting identifiers');
     if (row.subject && row.subject === other.subject) add(35,'Same normalized subject');
     const gap = Math.abs(other.at - row.at);
     if (gap <= 14*DAY) add(8,'Within two weeks');
