@@ -3,7 +3,8 @@
   const {ME,DAY,iso,latest,derive,find,fresh,action,addMessage}=Mailbox;
   const $ = s=>document.querySelector(s);
   const html = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const storageKey='threadline.mailbox.v1';
+  const brand='IntelliBox';
+  const storageKey='intellibox.mailbox.v1';
   const clock=()=>Date.now()+db.offset;
   let db,groups,visible=[],current,filter='all',page='inbox',sort='default',selected=null;
   let query='',expanded=false,reading=false,saved=true,toastTimer,composer;
@@ -43,8 +44,12 @@
     catch {saved=false;notice('Changes will last until this tab closes. Browser storage is unavailable.');}
   }
   try {
-    const raw=JSON.parse(localStorage.getItem(storageKey));
-    if(raw?.version===1 && Array.isArray(raw.messages)) db=raw;
+    const stored=localStorage.getItem(storageKey);
+    const raw=JSON.parse(stored ?? localStorage.getItem('threadline.mailbox.v1'));
+    if(raw?.version===1 && Array.isArray(raw.messages)){
+      db=raw;
+      if(stored===null) save();
+    }
   } catch {saved=false;}
   if(!db){db=fresh();save();}
   const isMobile=()=>matchMedia('(max-width:780px)').matches;
@@ -56,7 +61,7 @@
         'nav '+(page===key?'active':''),`data-page="${key}" ${page===key?'aria-current="page"':''}`);
     };
     $('#sidebar').innerHTML=`
-      <div class="brand"><img src="mark.svg" alt="" width="32" height="32">Threadline</div>
+      <div class="brand"><img src="intellibox.svg" alt="" width="32" height="32">${brand}</div>
       ${button('compose','Compose','pencil','primary compose')}
       <nav aria-label="Mailbox">
         ${nav('inbox')}${nav('follow')}${nav('starred','star')}${nav('snoozed','clock')}${nav('archive')}
@@ -183,7 +188,7 @@
     current=visible.find(t=>t.id===selected)||visible[0]||null;
     if(current?.id!==selected) expanded=false;
     selected=current?.id||null;
-    document.title=folders[page]+' — Threadline';
+    document.title=folders[page]+' — '+brand;
     navigation();mainView(keepPosition);
   }
   function go(folder,id=null){
