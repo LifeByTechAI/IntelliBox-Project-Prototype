@@ -1,0 +1,110 @@
+{
+  "input": {
+    "messages": 1000000,
+    "seed": 9163,
+    "batch": 0,
+    "partitions": 1,
+    "deliveries": 1050000,
+    "duplicates": 50000,
+    "threads": 50000,
+    "overlappingPairs": 10000,
+    "overlappingMessages": 400000,
+    "damagedHeaders": 300000
+  },
+  "engineStats": {
+    "comparisons": 1740551,
+    "linked": 940842,
+    "ambiguous": 7398,
+    "unmatched": 1760,
+    "roots": 50000,
+    "invalid": 0,
+    "unique": 1000000,
+    "conflicts": 0,
+    "maxCandidates": 9
+  },
+  "matchedShuffledReplays": 4,
+  "baseline": {
+    "overall": {
+      "truePairs": 9829771,
+      "predictedPairs": 13412421,
+      "correctPairs": 7731533,
+      "falseMerges": 5680888,
+      "falseSplits": 2098238,
+      "precision": 0.5764457438370001,
+      "recall": 0.7865425349176497,
+      "f1": 0.665301534381955
+    },
+    "overlap": {
+      "truePairs": 3941808,
+      "predictedPairs": 7515617,
+      "correctPairs": 2861654,
+      "falseMerges": 4653963,
+      "falseSplits": 1080154,
+      "precision": 0.38076102068532763,
+      "recall": 0.7259749840682246,
+      "f1": 0.49952829715228336
+    },
+    "damaged": {
+      "truePairs": 5042401,
+      "predictedPairs": 6992789,
+      "correctPairs": 3887011,
+      "falseMerges": 3105778,
+      "falseSplits": 1155390,
+      "precision": 0.5558599008206883,
+      "recall": 0.7708651096967496,
+      "f1": 0.645940944845906
+    }
+  },
+  "reconstruction": {
+    "overall": {
+      "truePairs": 9829771,
+      "predictedPairs": 9602051,
+      "correctPairs": 9593216,
+      "falseMerges": 8835,
+      "falseSplits": 236555,
+      "precision": 0.9990798840789327,
+      "recall": 0.9759348412084066,
+      "f1": 0.9873717451713998
+    },
+    "overlap": {
+      "truePairs": 3941808,
+      "predictedPairs": 3804783,
+      "correctPairs": 3798705,
+      "falseMerges": 6078,
+      "falseSplits": 143103,
+      "precision": 0.9984025370172228,
+      "recall": 0.9636961008755374,
+      "f1": 0.9807423678363811
+    },
+    "damaged": {
+      "truePairs": 5042401,
+      "predictedPairs": 4849615,
+      "correctPairs": 4842256,
+      "falseMerges": 7359,
+      "falseSplits": 200145,
+      "precision": 0.9984825599557903,
+      "recall": 0.9603075994947645,
+      "f1": 0.9790230828579332
+    }
+  },
+  "examplePairs": {
+    "falseSplit": [
+      "m-38c7542d",
+      "m-d1033aff"
+    ],
+    "falseMerge": [
+      "m-dd0a3dfe",
+      "m-6f40d77f"
+    ]
+  },
+  "timings": {
+    "reconstructionMs": 10414,
+    "totalMs": 72314,
+    "processPeakRssMiB": 1587
+  },
+  "runtime": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}

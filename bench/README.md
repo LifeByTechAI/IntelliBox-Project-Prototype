@@ -1,6 +1,6 @@
 # Measuring conversation reconstruction
 
-Run these commands from the repository root with Node.js 22. They require no network, packages, accounts or mail files.
+Run from the repository root with Node.js 22.13 or later. The commands require no network, packages, accounts or mail files.
 
 ```sh
 node --test tests/benchmark.test.js
@@ -8,6 +8,28 @@ node bench/run.js --messages 10000 --seed 42 --replays 2
 node bench/run.js --messages 100000 --seed 157 --batch 0
 node bench/run.js --messages 1000000 --seed 157 --replays 4
 ```
+
+## Reproduce the recorded measurements
+
+The [latest in-memory report](million-final.json) and [disk replay](replay-final.json) used engine revision `d754d39`. The latter checks the first 100,000 original messages on disk. A benchmark can take several minutes. Allow a few gigabytes of free space on the temporary drive for the disk test.
+
+```sh
+node --max-old-space-size=4096 bench/run.js --messages 1000000 --seed 9163 --batch 0 --replays 4
+node bench/persist.js --messages 100000 --seed 9163
+node bench/trace.js bench/million-final.json
+```
+
+An earlier [in-memory report](million.json) and [SQLite report](million-sqlite.json) cover the same million-message corpus at revision `2048a37`, before the identifier retention fix. The disk test verified all one million decisions after reopening the database, with no mismatches. The stored assignments gave identical pair counts to the in-memory reconstruction.
+
+```sh
+node --max-old-space-size=4096 bench/run.js --messages 1000000 --seed 731 --batch 0 --replays 4
+node bench/persist.js --messages 1000000 --seed 731
+node bench/trace.js bench/million.json
+```
+
+The disk test imports each shuffled group of 10,000 unique messages in two transactions so that later deliveries can revise earlier decisions. It scores stored assignments against the original labels, closes the database, opens it read-only and verifies every saved decision against a fresh reconstruction. It removes its own temporary database on completion. Ingestion time includes graph reconstruction and transactional writes. Verification and end-to-end time are reported separately.
+
+The trace regenerates counterexamples from the selected report. For each pair, compare its expected labels, assigned roots and supporting evidence. Follow the parent paths until they diverge or meet. The recorded run includes a false split on a reply with no unique identifier and a false merge on a reused subject. Only synthetic messages are generated.
 
 The runner writes a JSON report. Use one seed during development and reserve fresh seeds for final evaluation. Record the command, Git revision and runtime when comparing results. After inspecting an evaluation seed, use another one for future held-out measurements.
 

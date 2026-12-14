@@ -38,7 +38,7 @@ function trace(report) {
 }
 
 if (require.main === module) {
-  const path = process.argv[2] || require.resolve('./million.json');
+  const path = process.argv[2] || require.resolve('./million-final.json');
   console.log(JSON.stringify(trace(JSON.parse(require('node:fs').readFileSync(path,'utf8'))),null,2));
 }
 

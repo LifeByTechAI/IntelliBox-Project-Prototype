@@ -1,0 +1,32 @@
+{
+  "seed": 731,
+  "inserted": 1000000,
+  "duplicates": 50000,
+  "batches": 200,
+  "verification": {
+    "valid": true,
+    "checked": 1000000,
+    "mismatches": 0,
+    "firstMismatch": null
+  },
+  "reconstruction": {
+    "truePairs": 9828485,
+    "predictedPairs": 9601687,
+    "correctPairs": 9593111,
+    "falseMerges": 8576,
+    "falseSplits": 235374,
+    "precision": 0.999106823623807,
+    "recall": 0.9760518533629547,
+    "f1": 0.9874447843282087
+  },
+  "ingestMs": 92620,
+  "verifyMs": 12829,
+  "totalMs": 173429,
+  "databaseBytes": 932466688,
+  "processPeakRssMiB": 258,
+  "runtime": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}
