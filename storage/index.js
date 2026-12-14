@@ -33,18 +33,22 @@ function validate(message, number) {
 
 class MailStore {
   #db;
+  #inspect;
 
   constructor(filename = ':memory:', { readOnly = false } = {}) {
     this.#db = new DatabaseSync(filename, { readOnly });
     try {
-      this.#db.exec('PRAGMA busy_timeout = 5000');
+      // Keep the ID index compact and append large, frequently updated evidence
+      // records in import order. Cap the suggested page cache at 64 MiB.
+      this.#db.exec('PRAGMA busy_timeout = 5000; PRAGMA cache_size = -65536');
       if (!readOnly) this.#db.exec(`
         CREATE TABLE IF NOT EXISTS intellibox_mail (
           id TEXT PRIMARY KEY, peer TEXT NOT NULL, time_ms INTEGER NOT NULL,
           message TEXT NOT NULL, decision TEXT
-        ) STRICT, WITHOUT ROWID;
+        ) STRICT;
         CREATE INDEX IF NOT EXISTS intellibox_order ON intellibox_mail(peer, time_ms, id);
       `);
+      this.#inspect = this.#db.prepare('SELECT message, decision FROM intellibox_mail WHERE id = ?');
     } catch (error) {
       this.#db.close();
       throw error;
@@ -93,7 +97,7 @@ class MailStore {
   }
 
   inspect(id) {
-    const row = this.#db.prepare('SELECT message, decision FROM intellibox_mail WHERE id = ?').get(id);
+    const row = this.#inspect.get(id);
     return row ? { message: JSON.parse(row.message), decision: JSON.parse(row.decision) } : null;
   }
 
