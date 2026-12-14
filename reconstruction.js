@@ -7,7 +7,8 @@
    * @typedef {{id:string,from:string,to:string,at:string,subject?:string,body?:string,
    *   replyTo?:string|null,references?:string[],name?:string,category?:string}} Message
    * @typedef {{msg:Message, at:number, subject:string, ids:string[], lines:string[], quotes:string[],
-   *   root:string, direct?:Row, header?:string, cycle?:boolean, visited?:boolean}} Row
+   *   root:string, direct?:Row, header?:string, cycle?:boolean, visited?:boolean,
+   *   ancestor?:Row, inherited?:string}} Row
    * @typedef {{id:string, score:number, reasons:string[]}} Candidate
    * @typedef {'root'|'unmatched'|'ambiguous'|'linked'} Status
    * @typedef {Candidate & {rootId:string, parentId:string|null, status:Status,
@@ -109,7 +110,40 @@
       }
       while (path.length) ordered.push(/** @type {Row} */(path.pop()));
     }
+    propagate(ordered);
     return ordered;
+  }
+
+  // A later reply can disambiguate the start of a broken chain. Only traverse
+  // intact header edges here, never earlier guesses from the weighted scorer.
+  // Use a clue only when every descendant that supplies it agrees.
+  /** @param {Row[]} ordered */
+  function propagate(ordered) {
+    /** @type {Map<string,Row>} */
+    const heads = new Map();
+    /** @type {Map<Row,{ids:Set<string>,ancestors:Set<Row>}>} */
+    const hints = new Map();
+    for (const row of ordered) {
+      const head = (row.direct && heads.get(row.direct.msg.id)) || row;
+      heads.set(row.msg.id,head);
+      if (row === head || head.cycle || head.msg.replyTo === null) continue;
+      let hint = hints.get(head);
+      if (!hint) hints.set(head,hint = {ids:new Set(),ancestors:new Set()});
+      for (const token of row.ids) hint.ids.add(token);
+      if (Array.isArray(row.msg.references)) {
+        for (const id of row.msg.references) {
+          const prior = heads.get(id);
+          if (prior && prior !== head && compare(prior,head) < 0) hint.ancestors.add(prior);
+        }
+      }
+    }
+    for (const [head,hint] of hints) {
+      if (!head.ids.length && hint.ids.size === 1) {
+        head.inherited = [...hint.ids][0];
+        head.ids.push(head.inherited);
+      }
+      if (hint.ancestors.size === 1) head.ancestor = [...hint.ancestors][0];
+    }
   }
 
   // Index distinct roots per signal. A long thread must not crowd the alternatives
@@ -141,6 +175,8 @@
       const candidates = new Map();
       // Look up strongest evidence first to select a specific parent within each root.
       if (row.direct) candidates.set(row.direct.root,{row:row.direct,header:row.header});
+      if (row.ancestor) candidates.set(row.ancestor.root,
+        {row:row.ancestor,header:'Ancestor cited by a later reply in this chain'});
       /** @param {string} key @param {Partial<Evidence>} extra */
       const collect = (key,extra) => {
         const bucket = this.postings.get(key);
@@ -174,7 +210,7 @@
     if (evidence.header) add(400,evidence.header);
     if (evidence.shared) add(75,'Same missing parent');
     if (evidence.quote) add(80,'Quoted line matches earlier text');
-    if (evidence.token) add(72,'Shared identifier '+evidence.token);
+    if (evidence.token) add(72,(row.inherited ? 'Identifier from reply chain ' : 'Shared identifier ')+evidence.token);
     else if (row.ids.length && other.ids.length) add(-60,'Conflicting identifiers');
     if (row.subject && row.subject === other.subject) add(35,'Same normalized subject');
     const gap = Math.abs(other.at - row.at);

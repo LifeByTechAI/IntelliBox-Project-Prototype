@@ -67,3 +67,35 @@ test('explicit new roots, invalid inputs, future cutoff and contact isolation', 
   assert.equal(result.stats.invalid,3);
   assert.deepEqual([...result.assignments].sort(),[['a','a'],['c','c'],['d','d']]);
 });
+
+test('an intact reply chain can supply missing evidence to an orphan', () => {
+  const orphan = {...reply,body:'I approve.'};
+  const child = mail('d',4,'Thanks for approving Q-104.',{replyTo:'c'});
+  const result = reconstruct([first,second,orphan,child]);
+  assert.equal(result.assignments.get('c'),'a');
+  assert.equal(result.assignments.get('d'),'a');
+  assert.match(result.decisions.get('c').reasons.join(' '),/chain/i);
+  const viaAncestor = {...child,body:'Thank you!',references:['b','c']};
+  assert.equal(reconstruct([first,second,orphan,viaAncestor]).assignments.get('c'),'b');
+});
+
+test('a direct reply chain cannot reunite two explicit roots via older references', () => {
+  const child = {...reply,replyTo:'b',references:['a','b']};
+  const result = reconstruct([first,second,child]);
+  assert.equal(result.assignments.get('c'),'b');
+  assert.equal(result.assignments.get('b'),'b');
+  assert.equal(result.assignments.get('a'),'a');
+});
+
+test('a very deep header chain, a cycle and clock skew terminate deterministically', () => {
+  const rows = Array.from({length:10000},(_,i)=>mail(String(i).padStart(5,'0'),1,'Hi',{
+    replyTo:String((i+1)%10000).padStart(5,'0')
+  }));
+  const {assignments,decisions} = reconstruct(rows);
+  assert.equal(new Set(assignments.values()).size,1);
+  assert.equal(decisions.get('00000').parentId,null);
+  assert.equal(decisions.get('00001').parentId,'00002');
+  assert.deepEqual(reconstruct(rows.reverse(),{explain:false}).assignments,assignments);
+  const early = {...reply,at:'2025-12-31T00:00:00Z',replyTo:'a'};
+  assert.equal(reconstruct([early,first]).assignments.get('c'),'a');
+});
