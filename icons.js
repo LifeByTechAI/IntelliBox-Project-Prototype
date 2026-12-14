@@ -1,0 +1,41 @@
+'use strict';
+(() => {
+  const paths = {
+    inbox:'M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M3 13h5l2 3h4l2-3h5',
+    pencil:'M14 5l5 5M5 14l12-12 5 5-12 12-7 2Z',
+    follow:'M5 21V4c6-5 9 4 15-1v11c-6 5-9-4-15 1',
+    star:'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1Z',
+    archive:'M3 4h18v4H3zM5 8v12h14V8m-9 5h4',
+    tag:'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
+    clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+    snooze:'M20.8 8A9.4 9.4 0 1 1 16 3M12 8v4l3 2M18 2l4 4',
+    spam:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM12 7v6m0 4h.01',
+    insight:'M4 19v-6m5 6V5m6 14V9m5 10V3',
+    chart:'M3 19V5m0 14h18M6 14l4-5 4 3 7-8m-5 0h5v5',
+    settings:'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0M14 12a2 2 0 1 1 4 0 2 2 0 1 1-4 0M8 18a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
+    mail:'M3 5h18v14H3ZM3 6l9 7 9-7',
+    arrive:'M2 9v10a1 1 0 0 0 1 1h17a1 1 0 0 0 1-1V9M2 9l9.5 6L21 9M8 5H3a1 1 0 0 0-1 1v3M16 2v8m-4-4 4 4 4-4',
+    search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',
+    close:'M6 6l12 12M18 6 6 18',check:'M4 12l5 5L20 6',
+    complete:'M21.5 11a9.5 9.5 0 1 1-5.5-7.5M8 11l4 4 9-11',
+    reply:'m9 5-7 6 7 6v-4c6 0 9 1 13 6-1-7-4-10-13-10Z',
+    send:'M2 11 22 2l-9 20-2-9-9-2Zm9 2L22 2',
+    arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',
+    menu:'M3 6h18M3 12h18M3 18h18',plus:'M12 4v16M4 12h16',
+    next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6',down:'m6 9 6 6 6-6',
+    sort:'M3 6h12M3 11h8M3 16h4M18 5v14m-4-4 4 4 4-4',
+    more:'M5 12h.1m6.9 0h.1m6.9 0h.1',
+    history:'M3 11a9 9 0 1 1 1.5 6M3 5v6h6m3-4v5l4 2',
+    people:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 6.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 3a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v2',
+    calendar:'M3 5h18v16H3ZM3 10h18M7 3v4m10-4v4m-9 8h3',
+    reset:'M3 12a9 9 0 1 0 3-7l-3 3m0-6v6h6',
+    note:'M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM14 21v-7h7M7 8h10M7 12h4',
+    info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10h.01',
+    restore:'M3 4h18v4H3zM5 8v12h14V8m-7 9v-6m-3 3 3-3 3 3',
+    trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-8 5v5m4-5v5',
+    forward:'m4 6 8 6-8 6ZM13 6l8 6-8 6Z',
+    list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+    alert:'M12 3 2 21h20L12 3Zm0 6v5m0 3h.01'
+  };
+  globalThis.icon = (name, size=18) => '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(name==='more'?3.4:1.75)+'"><path d="'+paths[name]+'"/></svg>';
+})();
